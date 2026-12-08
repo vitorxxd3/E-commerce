@@ -2,15 +2,15 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { PaginaDeAdministracaoDeProdutos } from "@/components/admin/PaginaDeAdministracaoDeProdutos";
-import { demoAccountProfile, demoAdminAccountProfile, signIn } from "@/store/contaSlice";
+import { demoAccountProfile, signIn } from "@/store/contaSlice";
 import { createAppStore } from "@/store/configuracaoDaStore";
 import { resetMockDatabase } from "@/api/apiSimulada";
 import { mockSeedProducts } from "@/api/dadosIniciaisSimulados";
 import { renderWithStoreAndTheme } from "./support/renderizacaoComLoja";
 
-function renderAdministrationSignedInAs(profile: typeof demoAccountProfile) {
+function renderAdministration({ isSignedIn = false }: { isSignedIn?: boolean } = {}) {
   const store = createAppStore();
-  store.dispatch(signIn(profile));
+  if (isSignedIn) store.dispatch(signIn(demoAccountProfile));
   return renderWithStoreAndTheme(<PaginaDeAdministracaoDeProdutos />, { store, products: mockSeedProducts });
 }
 
@@ -19,15 +19,20 @@ beforeEach(() => {
 });
 
 describe("PaginaDeAdministracaoDeProdutos", () => {
-  it("bloqueia quem não é administrador", () => {
-    renderAdministrationSignedInAs(demoAccountProfile);
-    expect(screen.getByRole("heading", { name: "Área restrita" })).toBeInTheDocument();
-    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+  it("abre para qualquer pessoa, mesmo sem login", () => {
+    renderAdministration();
+    expect(screen.getByRole("table")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Novo produto" })).toBeEnabled();
   });
 
-  it("lista os produtos para o administrador e filtra por nome", async () => {
+  it("abre também para quem está com a conta conectada", () => {
+    renderAdministration({ isSignedIn: true });
+    expect(screen.getByRole("table")).toBeInTheDocument();
+  });
+
+  it("lista os produtos e filtra por nome", async () => {
     const user = userEvent.setup();
-    renderAdministrationSignedInAs(demoAdminAccountProfile);
+    renderAdministration();
     const table = screen.getByRole("table");
     expect(within(table).getAllByRole("row")).toHaveLength(mockSeedProducts.length + 1);
 
@@ -38,7 +43,7 @@ describe("PaginaDeAdministracaoDeProdutos", () => {
 
   it("mostra os erros do formulário ao tentar salvar vazio", async () => {
     const user = userEvent.setup();
-    renderAdministrationSignedInAs(demoAdminAccountProfile);
+    renderAdministration();
     await user.click(screen.getByRole("button", { name: "Novo produto" }));
     const dialog = await screen.findByRole("dialog");
     await user.click(within(dialog).getByRole("button", { name: "Cadastrar produto" }));
@@ -48,7 +53,7 @@ describe("PaginaDeAdministracaoDeProdutos", () => {
 
   it("edita um produto e atualiza a tabela", async () => {
     const user = userEvent.setup();
-    const { store } = renderAdministrationSignedInAs(demoAdminAccountProfile);
+    const { store } = renderAdministration();
     await user.click(screen.getByRole("button", { name: "Editar Abacate" }));
     const dialog = await screen.findByRole("dialog");
     const stockField = within(dialog).getByLabelText(/Estoque/);

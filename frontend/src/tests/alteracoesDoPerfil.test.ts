@@ -8,7 +8,6 @@ import {
 } from "@/utils/alteracoesDoPerfil";
 
 const savedProfile: AccountProfile = {
-  role: "customer",
   fullName: "Marina Alves",
   email: "marina@exemplo.com",
   phone: "",

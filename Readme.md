@@ -2,7 +2,7 @@
 
 Loja online do teste técnico Remopt (estágio em desenvolvimento web): lista de produtos com estoque, carrinho, finalização de compra "tudo ou nada" e histórico de pedidos.
 
-> **Status:** frontend, backend e banco sobem juntos com `docker compose up --build` e a compra vai da tela até o PostgreSQL. Todos os itens obrigatórios e os cinco extras estão feitos. Ainda falta proteger no servidor as rotas de cadastro e edição de produtos (veja [O que ficou faltando](#o-que-ficou-faltando-e-o-que-eu-faria-com-mais-tempo)).
+> **Status:** frontend, backend e banco sobem juntos com `docker compose up --build` e a compra vai da tela até o PostgreSQL. Todos os itens obrigatórios e os cinco extras estão feitos.
 
 **Sumário:** [Como rodar](#como-rodar) · [Testes](#testes) · [Telas](#telas) · [Rotas da API](#rotas-da-api) · [Como uma compra funciona](#como-uma-compra-funciona) · [Decisões](#decisões) · [O que ficou faltando](#o-que-ficou-faltando-e-o-que-eu-faria-com-mais-tempo) · [Uso de IA](#uso-de-ia) · [Organização do código](#organização-do-código)
 
@@ -123,7 +123,7 @@ O que é testado:
 | `buscaDeEnderecoPorCep.test.ts` | Busca no ViaCEP: endereço encontrado, CEP inexistente, CEP incompleto não chama a API, serviço fora do ar |
 | `EditorDePerfil.test.tsx` | Digitar o CEP preenche rua, bairro, cidade e UF; CEP inexistente avisa e mantém o que foi digitado |
 | `CartaoDeProduto.test.tsx` | Mostra nome, preço e estoque; mostra a foto; **Esgotado** bloqueado; não passa do estoque |
-| `PaginaDeAdministracaoDeProdutos.test.tsx` | Bloqueia quem não é admin, filtra a tabela, mostra erros do formulário, edita e atualiza |
+| `PaginaDeAdministracaoDeProdutos.test.tsx` | Abre para qualquer pessoa, com ou sem login; filtra a tabela, mostra erros do formulário, edita e atualiza |
 
 Nos dois projetos, `npm test` usa `scripts/executarTestes.mjs`, que inicia o Vitest pelo caminho real da pasta. No Windows, abrir o terminal em `c:\` (minúsculo) fazia o Vitest carregar duas cópias de si mesmo e nenhum teste rodar.
 
@@ -135,7 +135,7 @@ Nos dois projetos, `npm test` usa `scripts/executarTestes.mjs`, que inicia o Vit
 | `/pedidos` | Histórico de compras com data, total e itens |
 | `/entrar` | Entrar, criar conta e "esqueci minha senha" (só no frontend, por enquanto) |
 | `/perfil` | Editar dados, endereço de entrega e senha (só no frontend, por enquanto). Salva só os campos alterados, e o CEP completa rua, bairro, cidade e UF pelo ViaCEP |
-| `/admin/produtos` | Administração: tabela de produtos, filtro por nome, cadastrar e editar (só para administrador) |
+| `/admin/produtos` | Administração: tabela de produtos, filtro por nome, cadastrar e editar (aberta a qualquer pessoa) |
 
 O que a tela já cobre do enunciado:
 
@@ -151,18 +151,16 @@ O que a tela já cobre do enunciado:
   - Carrinho mantido após recarregar a página (localStorage).
   - Testes no frontend (veja abaixo).
 
-### Entrar como administrador
+### Administrar produtos
 
-Em `/entrar`, use o e-mail **`admin@otimo.com`** e qualquer senha com 8 ou mais caracteres. Aparecem o link **Administração** no cabeçalho e **Administrar produtos** no menu da conta. Outros e-mails entram como cliente e veem "Área restrita" em `/admin/produtos`.
-
-O papel de administrador é decidido no navegador, só para a tela funcionar: esconder a tela é conveniência, não segurança. A API ainda aceita `POST` e `PUT /api/products` sem login; proteger essas rotas é o primeiro item de [O que ficou faltando](#o-que-ficou-faltando-e-o-que-eu-faria-com-mais-tempo).
+Abra **Administração** no cabeçalho (ou `http://localhost:3000/admin/produtos`). Não precisa de login: qualquer pessoa pode cadastrar e editar produtos, como explicado em [Decisões](#decisões).
 
 ### Ver o erro de falta de estoque
 
 Como se outra pessoa tivesse comprado ao mesmo tempo:
 
 1. Coloque 2 unidades de **Morangos** no carrinho.
-2. Em outra aba, entre como administrador e mude o estoque dele para 1 em `/admin/produtos`. Ou, pelo terminal:
+2. Em outra aba, abra `/admin/produtos` e mude o estoque dele para 1. Ou, pelo terminal:
    ```bash
    curl -X PUT http://localhost:4000/api/products/5 -H "Content-Type: application/json" -d '{"name":"Morangos","unit":"250 g","category":"Frutas","price":"9.90","stock":1,"imageUrl":"/produtos/morangos.webp"}'
    ```
@@ -240,6 +238,7 @@ Códigos de erro:
 - **Linhas repetidas do mesmo produto são somadas** antes de conferir o estoque, para que `[{1, 2}, {1, 2}]` seja tratado como 4 unidades e não passe duas vezes pela conferência.
 - **O histórico mostra todas as compras da loja.** O enunciado não pede login, então os pedidos não têm dono. Com usuários de verdade, `orders` ganharia um `user_id` e o histórico seria filtrado por ele.
 - **Banco sem porta exposta.** Evita conflito com um PostgreSQL que já esteja rodando na máquina de quem testa. O acesso é pelo `docker compose exec db psql` (veja [Ver o banco](#ver-o-banco)).
+- **Administração aberta, sem login.** O enunciado pede "uma tela simples de administração" e não pede login, então qualquer pessoa pode cadastrar e editar produtos, tanto na tela quanto em `POST`/`PUT /api/products`. Numa loja de verdade, essas rotas exigiriam login de administrador (veja [O que eu faria com mais tempo](#o-que-ficou-faltando-e-o-que-eu-faria-com-mais-tempo)).
 - **Express 5**, porque erros lançados em rotas `async` chegam sozinhos ao tratamento de erros, sem `try/catch` ou wrapper em cada rota.
 - **Testes do backend com banco real** em vez de mocks, porque a regra mais importante depende de transação e trava.
 - **Busca e paginação no frontend**, porque o catálogo é pequeno. Com um catálogo grande, o caminho seria `GET /api/products?search=&page=&pageSize=`.
@@ -275,11 +274,11 @@ No perfil, quando o CEP chega a 8 números, o navegador consulta o [ViaCEP](http
 ## O que ficou faltando e o que eu faria com mais tempo
 
 **Ficou faltando**
-- **Permissão de administrador no servidor.** A tela `/admin/produtos` só aparece para quem entra com `admin@otimo.com`, mas `POST`/`PUT /api/products` ainda aceitam qualquer chamada. O próximo passo é um login de verdade que devolva um token e exigir esse token nessas rotas (`401` sem login, `403` para quem não é admin).
 - **Login, cadastro e perfil** são só telas, sem chamada a nenhuma API. Os dados ficam no navegador.
 
 **Faria com mais tempo**
 - Tabela de usuários com senha guardada em hash (bcrypt), login que devolve um token, e pedidos ligados a quem comprou.
+- Papel de administrador: só quem tem esse papel poderia cadastrar e editar produtos, com `401` para quem não está logado e `403` para quem não é admin.
 - Busca e paginação no servidor (`GET /api/products?search=&page=&pageSize=`), para catálogos grandes.
 - Uma chave de idempotência no `POST /api/orders`, para que um clique duplo ou uma nova tentativa depois de queda de rede não gere dois pedidos.
 - Testes de ponta a ponta (Playwright) rodando a compra na tela contra a API real, além dos testes de unidade e de API que já existem.
@@ -300,7 +299,7 @@ Usei um assistente de IA para programação como apoio, para ganhar agilidade: e
 **Como conferi o que ela gerou**
 - **Regras e revisão:** defini as regras antes de pedir o código (sem comentários, nomes descritivos, pastas em inglês e arquivos em português, dinheiro em centavos, tudo ou nada com transação) e revisei cada parte, pedindo explicação do que não entendia, principalmente do caminho da compra (`rotasDePedidos.ts` → `validacaoDePedidos.ts` → `servicoDePedidos.ts`).
 - **Teste do teste de concorrência:** tirei a trava `FOR UPDATE` do serviço de pedidos e confirmei que o teste falha; com a trava de volta, ele passa. Assim sei que o teste pega o problema de verdade.
-- **Do zero, como quem vai avaliar:** apaguei os volumes, rodei `docker compose up --build` e fiz o caminho inteiro pela tela. Coloquei produtos no carrinho, tentei passar do estoque, finalizei a compra e provoquei a falta de estoque mudando o estoque pelo admin no meio da compra.
+- **Do zero, como quem vai avaliar:** apaguei os volumes, rodei `docker compose up --build` e fiz o caminho inteiro pela tela. Coloquei produtos no carrinho, tentei passar do estoque, finalizei a compra e provoquei a falta de estoque mudando o estoque pela tela de administração no meio da compra.
 - **Direto no banco:** com o `psql`, depois de esgotar os Mirtilos pela tela, conferi que o estoque ficou em 0 e que o pedido e os itens foram gravados com o preço do momento.
 - **Cada erro da API:** chamei a API com `curl` para cada caso de erro (quantidade zero e negativa, carrinho vazio, produto inexistente, preço falso enviado pelo cliente) e para 10 compras simultâneas do último item em estoque: 1 passou, 9 receberam `409` e o estoque terminou em 0.
 - **Testes e telas:** rodei os testes (35 no backend, 53 no frontend) pelo Docker e olhei capturas das telas em computador e celular.

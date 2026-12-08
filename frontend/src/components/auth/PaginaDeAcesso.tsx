@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Box from "@mui/material/Box";
 import { useAppDispatch, useAppSelector } from "@/store/hooksTipados";
-import { adminAccountEmail, demoAccountProfile, demoAdminAccountProfile, signIn } from "@/store/contaSlice";
+import { demoAccountProfile, signIn } from "@/store/contaSlice";
 import type { AccountProfile } from "@/types/modelosDaLoja";
 import {
   fieldsByAccessFormMode,
@@ -31,8 +31,7 @@ const simulatedSubmissionDelayInMilliseconds = 1100;
 
 function buildProfileFromLoginEmail(email: string, lastKnownProfile: AccountProfile | null): AccountProfile {
   const normalizedEmail = email.trim().toLowerCase();
-  if (normalizedEmail === adminAccountEmail) return demoAdminAccountProfile;
-  if (lastKnownProfile?.email.toLowerCase() === normalizedEmail) return { ...lastKnownProfile, role: "customer" };
+  if (lastKnownProfile?.email.toLowerCase() === normalizedEmail) return lastKnownProfile;
   if (demoAccountProfile.email === normalizedEmail) return demoAccountProfile;
   const nameFromEmail = normalizedEmail
     .split("@")[0]
@@ -40,7 +39,7 @@ function buildProfileFromLoginEmail(email: string, lastKnownProfile: AccountProf
     .filter(Boolean)
     .map((namePart) => namePart.charAt(0).toUpperCase() + namePart.slice(1))
     .join(" ");
-  return { ...demoAccountProfile, role: "customer", fullName: nameFromEmail || "Cliente", email: normalizedEmail };
+  return { ...demoAccountProfile, fullName: nameFromEmail || "Cliente", email: normalizedEmail };
 }
 
 function pickVisibleErrors(
@@ -92,7 +91,6 @@ export function PaginaDeAcesso() {
       const signedInProfile: AccountProfile =
         mode === "signup"
           ? {
-              role: "customer",
               fullName: values.fullName.trim(),
               email: values.email.trim().toLowerCase(),
               phone: values.phone,

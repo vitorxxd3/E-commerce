@@ -9,7 +9,7 @@ import IconButton from "@mui/material/IconButton";
 import type { ReactNode } from "react";
 import { useAppDispatch, useAppSelector } from "@/store/hooksTipados";
 import { closeAccountMenu } from "@/store/interfaceDaLojaSlice";
-import { isAdministrator, signOut } from "@/store/contaSlice";
+import { signOut } from "@/store/contaSlice";
 import { getNameInitials, pluralize } from "@/utils/formatacaoDeTexto";
 import { designColors, displayFontFamily, emphasizedEasing, tabularNumbers } from "@/theme/tokensDeDesign";
 import { fadeSlideUpKeyframes } from "@/theme/animacoes";
@@ -230,15 +230,13 @@ export function GavetaDoMenuDaConta() {
             href="/pedidos"
             onClick={closeMenu}
           />
-          {isAdministrator(signedInProfile) && (
-            <ItemDoMenuDaConta
-              icon={<IconeDeMais />}
-              title="Administrar produtos"
-              description="Cadastrar e editar o catálogo"
-              href="/admin/produtos"
-              onClick={closeMenu}
-            />
-          )}
+          <ItemDoMenuDaConta
+            icon={<IconeDeMais />}
+            title="Administrar produtos"
+            description="Cadastrar e editar o catálogo"
+            href="/admin/produtos"
+            onClick={closeMenu}
+          />
           <ItemDoMenuDaConta
             icon={<IconeDeSair />}
             title="Sair da conta"

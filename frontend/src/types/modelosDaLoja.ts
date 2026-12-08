@@ -70,10 +70,7 @@ export interface AccountAddress {
   state: string;
 }
 
-export type AccountRole = "customer" | "admin";
-
 export interface AccountProfile {
-  role?: AccountRole;
   fullName: string;
   email: string;
   phone: string;

@@ -18,7 +18,6 @@ import type {
 } from "@/utils/validacaoDeFormularios";
 import { applyBrazilianPhoneMask } from "@/utils/formatacaoDeTexto";
 import { designColors, displayFontFamily, emphasizedEasing, springEasing } from "@/theme/tokensDeDesign";
-import { adminAccountEmail } from "@/store/contaSlice";
 import {
   drawCheckmarkKeyframes,
   fadeSlideUpKeyframes,
@@ -371,11 +370,7 @@ export function FormularioDeAcesso({
         )}
         {mode === "login" && (
           <Box component="p" sx={{ m: 0, p: "10px 12px", borderRadius: "12px", backgroundColor: designColors.mint, color: designColors.inkSoft, fontSize: 12.5, lineHeight: 1.5 }}>
-            Para testar: qualquer e-mail válido e uma senha com 8 ou mais caracteres. Para administrar produtos, use{" "}
-            <Box component="strong" sx={{ fontWeight: 600 }}>
-              {adminAccountEmail}
-            </Box>
-            .
+            Para testar: qualquer e-mail válido e uma senha com 8 ou mais caracteres.
           </Box>
         )}
       </Box>

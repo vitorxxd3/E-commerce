@@ -10,7 +10,6 @@ function renderSignedInProfileEditor() {
   const store = createAppStore();
   store.dispatch(
     signIn({
-      role: "customer",
       fullName: "Lucas Prado",
       email: "lucas@exemplo.com",
       phone: "",
