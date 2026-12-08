@@ -13,7 +13,7 @@ import { convertDecimalPriceToCents, formatCentsAsBrazilianReal } from "@/utils/
 import { designColors, displayFontFamily, emphasizedEasing, tabularNumbers } from "@/theme/tokensDeDesign";
 import { dialogPopInKeyframes, fadeSlideUpKeyframes } from "@/theme/animacoes";
 import { IconeDeFechar } from "@/components/icons/IconesDeTraco";
-import { BlocoDeSimboloDoProduto } from "./BlocoDeSimboloDoProduto";
+import { BlocoDeImagemDoProduto } from "./BlocoDeImagemDoProduto";
 import { IndicadorDeNivelDeEstoque } from "./IndicadorDeNivelDeEstoque";
 import { AcoesDeCompraDoCartao } from "./AcoesDeCompraDoCartao";
 
@@ -31,7 +31,7 @@ function ConteudoDoDialogoDeProduto({ product, onClose }: { product: Product; on
         "& > *:nth-of-type(2)": { animationDelay: ".08s" },
       }}
     >
-      <BlocoDeSimboloDoProduto
+      <BlocoDeImagemDoProduto
         product={product}
         symbolFontSize={120}
         sx={{

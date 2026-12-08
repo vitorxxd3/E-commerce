@@ -91,7 +91,11 @@ function MiniaturaDoProduto({ product }: { product: Product }) {
         transition: `transform .4s ${emphasizedEasing}`,
       }}
     >
-      {getProductSymbol(product.name)}
+      {product.imageUrl ? (
+        <Box component="img" src={product.imageUrl} alt="" loading="lazy" sx={{ width: "78%", height: "78%", objectFit: "contain", filter: product.stock === 0 ? "grayscale(1) opacity(.55)" : "none" }} />
+      ) : (
+        getProductSymbol(product.name)
+      )}
     </Box>
   );
 }

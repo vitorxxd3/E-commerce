@@ -6,6 +6,7 @@ export interface Product {
   category: string;
   price: string;
   stock: number;
+  imageUrl: string | null;
 }
 
 export type ProductInput = Omit<Product, "id">;

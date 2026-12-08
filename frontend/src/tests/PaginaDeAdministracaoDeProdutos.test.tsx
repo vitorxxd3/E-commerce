@@ -31,9 +31,9 @@ describe("PaginaDeAdministracaoDeProdutos", () => {
     const table = screen.getByRole("table");
     expect(within(table).getAllByRole("row")).toHaveLength(mockSeedProducts.length + 1);
 
-    await user.type(screen.getByPlaceholderText("Filtrar por nome"), "cha verde");
+    await user.type(screen.getByPlaceholderText("Filtrar por nome"), "rucula");
     expect(within(table).getAllByRole("row")).toHaveLength(2);
-    expect(within(table).getByText("Chá verde")).toBeInTheDocument();
+    expect(within(table).getByText("Rúcula")).toBeInTheDocument();
   });
 
   it("mostra os erros do formulário ao tentar salvar vazio", async () => {
@@ -56,7 +56,7 @@ describe("PaginaDeAdministracaoDeProdutos", () => {
     await user.type(stockField, "42");
     await user.click(within(dialog).getByRole("button", { name: "Salvar alterações" }));
 
-    await waitFor(() => expect(store.getState().products.items.find((product) => product.id === 4)?.stock).toBe(42), { timeout: 3000 });
+    await waitFor(() => expect(store.getState().products.items.find((product) => product.id === 1)?.stock).toBe(42), { timeout: 3000 });
     expect(await screen.findByText("“Abacate” foi atualizado.")).toBeInTheDocument();
   });
 });

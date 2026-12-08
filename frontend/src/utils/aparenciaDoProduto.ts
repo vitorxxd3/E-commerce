@@ -2,12 +2,10 @@ import type { Product } from "@/types/modelosDaLoja";
 import { designColors } from "@/theme/tokensDeDesign";
 
 const huesByCategory: Record<string, number> = {
-  "Cereais e grãos": 80,
-  "Frutas e folhas": 135,
-  Snacks: 50,
-  Bebidas: 95,
-  Laticínios: 230,
-  Mercearia: 70,
+  Frutas: 45,
+  "Verduras e legumes": 140,
+  Castanhas: 65,
+  Empório: 85,
 };
 
 function hashText(text: string): number {

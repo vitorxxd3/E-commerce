@@ -5,12 +5,10 @@ import type { Product } from "@/types/modelosDaLoja";
 import type { RootState } from "./configuracaoDaStore";
 
 export const productCategoriesInDisplayOrder = [
-  "Cereais e grãos",
-  "Frutas e folhas",
-  "Snacks",
-  "Bebidas",
-  "Laticínios",
-  "Mercearia",
+  "Frutas",
+  "Verduras e legumes",
+  "Castanhas",
+  "Empório",
 ];
 
 export const selectAllProducts = (state: RootState) => state.products.items;

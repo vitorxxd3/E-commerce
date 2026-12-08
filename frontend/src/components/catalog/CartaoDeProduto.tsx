@@ -8,7 +8,7 @@ import { showProductDetails } from "@/store/interfaceDaLojaSlice";
 import { useControlesDoCarrinhoDoProduto } from "@/store/useControlesDoCarrinhoDoProduto";
 import { formatDecimalPriceAsBrazilianReal } from "@/utils/dinheiroEmCentavos";
 import { designColors, displayFontFamily, emphasizedEasing, tabularNumbers } from "@/theme/tokensDeDesign";
-import { BlocoDeSimboloDoProduto } from "./BlocoDeSimboloDoProduto";
+import { BlocoDeImagemDoProduto } from "./BlocoDeImagemDoProduto";
 import { IndicadorDeNivelDeEstoque } from "./IndicadorDeNivelDeEstoque";
 import { AcoesDeCompraDoCartao } from "./AcoesDeCompraDoCartao";
 
@@ -41,7 +41,7 @@ export function CartaoDeProduto({ product }: { product: Product }) {
         "&:hover .product-card-name": { color: designColors.forest },
       }}
     >
-      <BlocoDeSimboloDoProduto product={product} className="product-symbol-tile" sx={{ height: { xs: 128, lg: "clamp(128px, 9vw, 176px)" }, m: "8px 8px 0" }} />
+      <BlocoDeImagemDoProduto product={product} className="product-symbol-tile" sx={{ height: { xs: 128, lg: "clamp(128px, 9vw, 176px)" }, m: "8px 8px 0" }} />
       <Box sx={{ p: "14px 16px 16px", display: "flex", flexDirection: "column", gap: 1.5, flex: 1 }}>
         <div>
           <Box

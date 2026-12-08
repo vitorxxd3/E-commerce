@@ -10,7 +10,7 @@ interface MockDatabase {
   nextOrderId: number;
 }
 
-const mockDatabaseStorageKey = "otimo:mock-database:v1";
+const mockDatabaseStorageKey = "otimo:mock-database:v2";
 const simulatedLatencyInMilliseconds = 650;
 const stockShortageSimulationQueryParameter = "simularFaltaDeEstoque";
 
@@ -71,6 +71,7 @@ function validateProductInput(productInput: ProductInput): ProductInput {
     category: productInput.category?.trim() ?? "",
     price: convertCentsToDecimalPrice(convertDecimalPriceToCents(productInput.price)),
     stock: productInput.stock,
+    imageUrl: productInput.imageUrl?.trim() || null,
   };
 }
 
