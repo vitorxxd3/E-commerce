@@ -14,17 +14,18 @@ import { RevelarAoRolar } from "@/components/motion/RevelarAoRolar";
 interface FoodCuriosity {
   productId: number;
   fallbackProductName: string;
+  fallbackImageUrl: string;
   title: string;
   text: string;
 }
 
 const foodCuriosities: FoodCuriosity[] = [
-  { productId: 4, fallbackProductName: "Abacate", title: "Abacate é fruta, e das grandes.", text: "Para a botânica, o abacate é uma baga: uma fruta carnosa com uma única semente." },
-  { productId: 3, fallbackProductName: "Quinoa em grãos", title: "Quinoa não é cereal.", text: "É a semente de uma planta da mesma família do espinafre e da beterraba. Por isso é chamada de pseudocereal." },
-  { productId: 7, fallbackProductName: "Castanha-do-pará", title: "Uma castanha-do-pará já basta.", text: "Uma única castanha pode ter todo o selênio que um adulto precisa no dia. Mais não é melhor: poucas por dia bastam." },
-  { productId: 10, fallbackProductName: "Chá verde", title: "Chá verde e chá preto vêm da mesma planta.", text: "Os dois saem da Camellia sinensis. O que muda é o preparo das folhas: o chá verde não é oxidado, o preto é." },
-  { productId: 8, fallbackProductName: "Pasta de amendoim integral", title: "Amendoim não é castanha.", text: "Ele é uma leguminosa, parente do feijão e da lentilha, e cresce debaixo da terra." },
-  { productId: 12, fallbackProductName: "Mel orgânico", title: "Mel bem guardado dura anos.", text: "Com pouca água e acidez alta, o mel dificulta a vida dos micro-organismos. Se cristalizar, é natural: banho-maria resolve." },
+  { productId: 1, fallbackProductName: "Abacate", fallbackImageUrl: "/produtos/abacate.webp", title: "Abacate é fruta, e das grandes.", text: "Para a botânica, o abacate é uma baga: uma fruta carnosa com uma única semente." },
+  { productId: 5, fallbackProductName: "Morangos", fallbackImageUrl: "/produtos/morangos.webp", title: "Os pontinhos do morango são as frutas.", text: "Cada pontinho por fora é um aquênio, o fruto de verdade, com uma semente dentro. A parte vermelha vem da base da flor." },
+  { productId: 11, fallbackProductName: "Castanha de caju", fallbackImageUrl: "/produtos/castanha-de-caju.webp", title: "O caju é um pseudofruto.", text: "A fruta de verdade é a castanha. A parte suculenta que vira suco é o pedúnculo, que engrossa e cresce acima dela." },
+  { productId: 12, fallbackProductName: "Amêndoas", fallbackImageUrl: "/produtos/amendoas.webp", title: "Amêndoa é parente do pêssego.", text: "As duas árvores são do mesmo gênero, Prunus. Na amendoeira, a polpa é fina e seca, e o que comemos é a semente." },
+  { productId: 7, fallbackProductName: "Espinafre", fallbackImageUrl: "/produtos/espinafre.webp", title: "Um maço de espinafre encolhe muito.", text: "As folhas são cerca de 90% água. Ao refogar, a água sai e um maço cheio vira poucas colheradas." },
+  { productId: 15, fallbackProductName: "Mel orgânico", fallbackImageUrl: "/produtos/mel-organico.webp", title: "Mel bem guardado dura anos.", text: "Com pouca água e acidez alta, o mel dificulta a vida dos micro-organismos. Se cristalizar, é natural: banho-maria resolve." },
 ];
 
 const gapBetweenSlidesInPixels = 20;
@@ -141,6 +142,7 @@ export function CarrosselDeCuriosidades() {
           {foodCuriosities.map((curiosity, slideIndex) => {
             const product = productsById.get(curiosity.productId);
             const productName = product?.name ?? curiosity.fallbackProductName;
+            const productImageUrl = product ? product.imageUrl : curiosity.fallbackImageUrl;
             const hue = product ? getProductHue(product) : 120;
             const isCurrentSlide = slideIndex === currentSlideIndex;
             return (
@@ -251,6 +253,23 @@ export function CarrosselDeCuriosidades() {
                       }}
                     />
                     <Box component="span" sx={{ position: "absolute", inset: 0, mixBlendMode: "multiply", opacity: 0.6, backgroundColor: `oklch(0.72 0.13 ${hue})` }} />
+                    {productImageUrl ? (
+                      <Box
+                        component="img"
+                        className="curiosity-symbol"
+                        src={productImageUrl}
+                        alt=""
+                        loading="lazy"
+                        sx={{
+                          position: "relative",
+                          width: { xs: 200, md: "clamp(240px, 19vw, 380px)" },
+                          aspectRatio: "1",
+                          objectFit: "contain",
+                          filter: "drop-shadow(0 24px 30px rgba(6,40,20,.35))",
+                          transition: `transform .9s ${emphasizedEasing}`,
+                        }}
+                      />
+                    ) : (
                     <Box
                       component="span"
                       className="curiosity-symbol"
@@ -268,6 +287,7 @@ export function CarrosselDeCuriosidades() {
                     >
                       {getProductSymbol(productName)}
                     </Box>
+                    )}
                   </Box>
                 </Box>
               </Box>

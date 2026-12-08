@@ -5,9 +5,10 @@ const validValues: ProductFormValues = {
   name: "Café especial",
   description: "",
   unit: "250 g",
-  category: "Mercearia",
+  category: "Empório",
   price: "34,90",
   stock: "6",
+  imageUrl: "",
 };
 
 describe("formulário de produto", () => {
@@ -34,5 +35,27 @@ describe("formulário de produto", () => {
 
   it("entende preço escrito no formato brasileiro", () => {
     expect(normalizePriceText("R$ 1.234,50")).toBe("1234.50");
+  });
+});
+
+describe("imagem do produto no formulário", () => {
+  const baseValues: ProductFormValues = {
+    name: "Café especial",
+    description: "",
+    unit: "250 g",
+    category: "Empório",
+    price: "34,90",
+    stock: "6",
+    imageUrl: "",
+  };
+
+  it("aceita imagem vazia, caminho local ou endereço https", () => {
+    expect(validateProductForm(baseValues).imageUrl).toBeUndefined();
+    expect(validateProductForm({ ...baseValues, imageUrl: "/produtos/abacate.webp" }).imageUrl).toBeUndefined();
+    expect(validateProductForm({ ...baseValues, imageUrl: "https://exemplo.com/foto.png" }).imageUrl).toBeUndefined();
+  });
+
+  it("recusa endereço que não é caminho nem http(s)", () => {
+    expect(validateProductForm({ ...baseValues, imageUrl: "javascript:alert(1)" }).imageUrl).toBeDefined();
   });
 });

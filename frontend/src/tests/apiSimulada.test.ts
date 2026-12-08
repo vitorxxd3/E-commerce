@@ -24,9 +24,10 @@ const validProductInput: ProductInput = {
   name: "Café especial",
   description: "Torra média.",
   unit: "250 g",
-  category: "Mercearia",
+  category: "Empório",
   price: "34.90",
   stock: 6,
+  imageUrl: null,
 };
 
 beforeEach(() => {
@@ -36,12 +37,12 @@ beforeEach(() => {
 describe("finalização da compra na API simulada", () => {
   it("cria o pedido, calcula o total no servidor e baixa o estoque", async () => {
     const order = await storeApi.createOrder([
-      { productId: 4, quantity: 3 },
+      { productId: 1, quantity: 3 },
       { productId: 10, quantity: 2 },
     ]);
-    expect(order.total).toBe("45.30");
-    expect(order.items).toContainEqual({ productId: 4, productName: "Abacate", quantity: 3, unitPrice: "6.50", subtotal: "19.50" });
-    expect(await findStock(4)).toBe(15);
+    expect(order.total).toBe("28.50");
+    expect(order.items).toContainEqual({ productId: 1, productName: "Abacate", quantity: 3, unitPrice: "6.50", subtotal: "19.50" });
+    expect(await findStock(1)).toBe(15);
     expect(await findStock(10)).toBe(38);
     expect((await storeApi.listOrders())[0].id).toBe(order.id);
   });
@@ -49,20 +50,20 @@ describe("finalização da compra na API simulada", () => {
   it("recusa tudo com 409 quando um item não tem estoque e não mexe em nada", async () => {
     const error = await captureStoreApiError(
       storeApi.createOrder([
-        { productId: 4, quantity: 1 },
-        { productId: 6, quantity: 5 },
+        { productId: 1, quantity: 1 },
+        { productId: 5, quantity: 5 },
       ]),
     );
     expect(error.status).toBe(409);
     expect(error.code).toBe("INSUFFICIENT_STOCK");
-    expect(error.message).toContain("Mix de folhas");
-    expect(error.shortages).toEqual([{ productId: 6, productName: "Mix de folhas", requested: 5, available: 2 }]);
-    expect(await findStock(4)).toBe(18);
-    expect(await findStock(6)).toBe(2);
+    expect(error.message).toContain("Morangos");
+    expect(error.shortages).toEqual([{ productId: 5, productName: "Morangos", requested: 5, available: 2 }]);
+    expect(await findStock(1)).toBe(18);
+    expect(await findStock(5)).toBe(2);
   });
 
   it("recusa o produto esgotado", async () => {
-    const error = await captureStoreApiError(storeApi.createOrder([{ productId: 5, quantity: 1 }]));
+    const error = await captureStoreApiError(storeApi.createOrder([{ productId: 2, quantity: 1 }]));
     expect(error.status).toBe(409);
   });
 
@@ -80,13 +81,13 @@ describe("finalização da compra na API simulada", () => {
 describe("cadastro e edição de produtos na API simulada", () => {
   it("cadastra um produto com o próximo código", async () => {
     const createdProduct = await storeApi.createProduct(validProductInput);
-    expect(createdProduct).toEqual({ id: 13, ...validProductInput });
-    expect(await storeApi.listProducts()).toHaveLength(13);
+    expect(createdProduct).toEqual({ id: 17, ...validProductInput });
+    expect(await storeApi.listProducts()).toHaveLength(17);
   });
 
   it("edita um produto existente", async () => {
-    const updatedProduct = await storeApi.updateProduct(1, { ...validProductInput, name: "Granola com mel", stock: 3 });
-    expect(updatedProduct.name).toBe("Granola com mel");
+    const updatedProduct = await storeApi.updateProduct(1, { ...validProductInput, name: "Abacate maduro", stock: 3 });
+    expect(updatedProduct.name).toBe("Abacate maduro");
     expect(await findStock(1)).toBe(3);
   });
 

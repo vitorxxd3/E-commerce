@@ -28,9 +28,10 @@ export function buildTestProduct(overrides: Partial<Product> = {}): Product {
     name: "Granola sem açúcar",
     description: "Aveia, castanhas e sementes.",
     unit: "400 g",
-    category: "Cereais e grãos",
+    category: "Empório",
     price: "19.90",
     stock: 5,
+    imageUrl: null,
     ...overrides,
   };
 }

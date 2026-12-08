@@ -6,6 +6,7 @@ export interface Product {
   category: string;
   price: string;
   stock: number;
+  imageUrl: string | null;
 }
 
 export type ProductInput = Omit<Product, "id">;
@@ -69,10 +70,7 @@ export interface AccountAddress {
   state: string;
 }
 
-export type AccountRole = "customer" | "admin";
-
 export interface AccountProfile {
-  role?: AccountRole;
   fullName: string;
   email: string;
   phone: string;

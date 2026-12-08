@@ -24,7 +24,7 @@ import { convertCentsToDecimalPrice, convertDecimalPriceToCents, formatCentsAsBr
 import { designColors, displayFontFamily, emphasizedEasing, tabularNumbers } from "@/theme/tokensDeDesign";
 import { dialogPopInKeyframes, shakeKeyframes } from "@/theme/animacoes";
 import { IconeDeFechar } from "@/components/icons/IconesDeTraco";
-import { BlocoDeSimboloDoProduto } from "@/components/catalog/BlocoDeSimboloDoProduto";
+import { BlocoDeImagemDoProduto } from "@/components/catalog/BlocoDeImagemDoProduto";
 import { IndicadorDeNivelDeEstoque } from "@/components/catalog/IndicadorDeNivelDeEstoque";
 
 const emptyProductFormValues: ProductFormValues = {
@@ -34,6 +34,7 @@ const emptyProductFormValues: ProductFormValues = {
   category: "",
   price: "",
   stock: "",
+  imageUrl: "",
 };
 
 function convertProductToFormValues(product: Product): ProductFormValues {
@@ -44,6 +45,7 @@ function convertProductToFormValues(product: Product): ProductFormValues {
     category: product.category,
     price: product.price.replace(".", ","),
     stock: String(product.stock),
+    imageUrl: product.imageUrl ?? "",
   };
 }
 
@@ -59,6 +61,7 @@ function buildPreviewProduct(values: ProductFormValues, productId: number): Prod
     category: values.category || "Categoria",
     price: isPriceValid ? convertCentsToDecimalPrice(convertDecimalPriceToCents(normalizedPrice)) : "0.00",
     stock: Number.isNaN(stock) ? 0 : Math.max(0, stock),
+    imageUrl: values.imageUrl.trim() || null,
   };
 }
 
@@ -126,6 +129,7 @@ export function DialogoDeFormularioDeProduto({
           category: values.category,
           price: convertCentsToDecimalPrice(convertDecimalPriceToCents(normalizePriceText(values.price))),
           stock: Number.parseInt(values.stock, 10),
+          imageUrl: values.imageUrl.trim() || null,
         },
       }),
     );
@@ -216,6 +220,12 @@ export function DialogoDeFormularioDeProduto({
             />
             <TextField {...fieldProps("stock")} label="Estoque" inputMode="numeric" />
           </Box>
+          <TextField
+            {...fieldProps("imageUrl")}
+            label="Imagem (opcional)"
+            placeholder="/produtos/abacate.webp"
+            helperText={visibleErrorFor("imageUrl") ?? "Caminho ou endereço da foto. Sem imagem, o cartão mostra as iniciais do produto."}
+          />
 
           <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 1.25, pt: 1, flexWrap: "wrap" }}>
             <Button variant="outlined" onClick={onClose} disabled={isSaving}>
@@ -251,7 +261,7 @@ export function DialogoDeFormularioDeProduto({
               boxShadow: "0 22px 40px -26px rgba(16,41,26,.32)",
             }}
           >
-            <BlocoDeSimboloDoProduto product={previewProduct} sx={{ height: 150, m: "8px 8px 0" }} />
+            <BlocoDeImagemDoProduto product={previewProduct} sx={{ height: 150, m: "8px 8px 0" }} />
             <Box sx={{ p: "14px 16px 18px", display: "flex", flexDirection: "column", gap: 1.25 }}>
               <div>
                 <Box component="p" sx={{ m: 0, fontSize: 16, fontWeight: 500 }}>

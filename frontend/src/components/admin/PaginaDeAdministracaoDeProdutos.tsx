@@ -13,7 +13,6 @@ import TableCell from "@mui/material/TableCell";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import { useAppSelector } from "@/store/hooksTipados";
-import { isAdministrator } from "@/store/contaSlice";
 import type { Product } from "@/types/modelosDaLoja";
 import { formatDecimalPriceAsBrazilianReal } from "@/utils/dinheiroEmCentavos";
 import { formatProductCode, pluralize, removeAccentsAndLowercase } from "@/utils/formatacaoDeTexto";
@@ -30,44 +29,6 @@ import { fadeSlideUpKeyframes, shimmerKeyframes } from "@/theme/animacoes";
 import { IconeDeBusca, IconeDeEditarPerfil, IconeDeMais, IconeDivisaParaDireita } from "@/components/icons/IconesDeTraco";
 import { IndicadorDeNivelDeEstoque } from "@/components/catalog/IndicadorDeNivelDeEstoque";
 import { DialogoDeFormularioDeProduto } from "./DialogoDeFormularioDeProduto";
-
-function AvisoDeAcessoRestrito({ isSignedIn }: { isSignedIn: boolean }) {
-  return (
-    <Box sx={{ ...pageContainerStyle, py: 8 }}>
-      <Box
-        sx={{
-          maxWidth: 620,
-          p: { xs: 3, sm: 5 },
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "flex-start",
-          gap: 2,
-          backgroundColor: designColors.surface,
-          border: `1px solid ${designColors.border}`,
-          borderRadius: "28px",
-          animation: `${fadeSlideUpKeyframes} .5s ${emphasizedEasing}`,
-        }}
-      >
-        <Box component="h1" sx={{ m: 0, fontFamily: displayFontFamily, fontSize: 36, fontWeight: 300 }}>
-          Área restrita
-        </Box>
-        <Box component="p" sx={{ m: 0, color: designColors.textMuted, lineHeight: 1.6 }}>
-          {isSignedIn
-            ? "Só administradores podem cadastrar e editar produtos. Entre com uma conta de administrador para continuar."
-            : "Entre com uma conta de administrador para cadastrar e editar produtos."}
-        </Box>
-        <Box sx={{ display: "flex", gap: 1.25, flexWrap: "wrap" }}>
-          <Button component={NextLink} href="/entrar" variant="contained">
-            Entrar como administrador
-          </Button>
-          <Button component={NextLink} href="/" variant="outlined">
-            Voltar à loja
-          </Button>
-        </Box>
-      </Box>
-    </Box>
-  );
-}
 
 function MiniaturaDoProduto({ product }: { product: Product }) {
   const tileColors = getProductTileColors(product, product.stock === 0);
@@ -91,7 +52,11 @@ function MiniaturaDoProduto({ product }: { product: Product }) {
         transition: `transform .4s ${emphasizedEasing}`,
       }}
     >
-      {getProductSymbol(product.name)}
+      {product.imageUrl ? (
+        <Box component="img" src={product.imageUrl} alt="" loading="lazy" sx={{ width: "78%", height: "78%", objectFit: "contain", filter: product.stock === 0 ? "grayscale(1) opacity(.55)" : "none" }} />
+      ) : (
+        getProductSymbol(product.name)
+      )}
     </Box>
   );
 }
@@ -116,15 +81,12 @@ function EsqueletoDaTabelaDeProdutos() {
 }
 
 export function PaginaDeAdministracaoDeProdutos() {
-  const signedInProfile = useAppSelector((state) => state.account.signedInProfile);
   const { items: products, hasLoadedOnce } = useAppSelector((state) => state.products);
   const [adminSearchQuery, setAdminSearchQuery] = useState("");
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [productBeingEdited, setProductBeingEdited] = useState<Product | null>(null);
   const [recentlySavedProductId, setRecentlySavedProductId] = useState<number | null>(null);
   const [savedConfirmationText, setSavedConfirmationText] = useState<string | null>(null);
-
-  if (!isAdministrator(signedInProfile)) return <AvisoDeAcessoRestrito isSignedIn={Boolean(signedInProfile)} />;
 
   const normalizedQuery = removeAccentsAndLowercase(adminSearchQuery.trim());
   const filteredProducts = [...products]
@@ -309,10 +271,6 @@ export function PaginaDeAdministracaoDeProdutos() {
           </Box>
         )}
       </Box>
-
-      <Alert severity="info" sx={{ mt: 2.5, borderRadius: "16px", backgroundColor: designColors.mint, color: designColors.inkSoft }}>
-        O servidor também confere se quem está salvando é administrador. Esta tela só aparece para contas com esse papel.
-      </Alert>
 
       <DialogoDeFormularioDeProduto
         isOpen={isFormOpen}

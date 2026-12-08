@@ -1,10 +1,7 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type { AccountProfile } from "@/types/modelosDaLoja";
 
-export const adminAccountEmail = "admin@otimo.com";
-
 export const demoAccountProfile: AccountProfile = {
-  role: "customer",
   fullName: "Marina Alves",
   email: "marina@exemplo.com",
   phone: "(11) 98765-4321",
@@ -18,17 +15,6 @@ export const demoAccountProfile: AccountProfile = {
     state: "SP",
   },
 };
-
-export const demoAdminAccountProfile: AccountProfile = {
-  ...demoAccountProfile,
-  role: "admin",
-  fullName: "Equipe ótimo",
-  email: adminAccountEmail,
-};
-
-export function isAdministrator(profile: AccountProfile | null | undefined): boolean {
-  return profile?.role === "admin";
-}
 
 interface AccountState {
   signedInProfile: AccountProfile | null;

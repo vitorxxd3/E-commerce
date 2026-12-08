@@ -10,7 +10,6 @@ import InputBase from "@mui/material/InputBase";
 import { useAppDispatch, useAppSelector } from "@/store/hooksTipados";
 import { selectCartItemCount } from "@/store/seletores";
 import { changeSearchQuery, collapseCartDrawer, openAccountMenu, openCartDrawer } from "@/store/interfaceDaLojaSlice";
-import { isAdministrator } from "@/store/contaSlice";
 import { getNameInitials } from "@/utils/formatacaoDeTexto";
 import { designColors, emphasizedEasing, pageContainerStyle, tabularNumbers, visuallyHiddenStyle } from "@/theme/tokensDeDesign";
 import { badgeBumpKeyframes } from "@/theme/animacoes";
@@ -206,7 +205,6 @@ export function CabecalhoDoSite() {
   const pathname = usePathname();
   const hasScrolledPastTop = useHasScrolledPastTop();
   const orderCount = useAppSelector((state) => state.orders.items.length);
-  const isSignedInAsAdministrator = useAppSelector((state) => isAdministrator(state.account.signedInProfile));
 
   return (
     <Box
@@ -272,16 +270,14 @@ export function CabecalhoDoSite() {
               {orderCount}
             </Box>
           </Box>
-          {isSignedInAsAdministrator && (
-            <Box
-              component={NextLink}
-              href="/admin/produtos"
-              aria-current={pathname === "/admin/produtos" ? "page" : undefined}
-              sx={navigationLinkStyle}
-            >
-              Administração
-            </Box>
-          )}
+          <Box
+            component={NextLink}
+            href="/admin/produtos"
+            aria-current={pathname === "/admin/produtos" ? "page" : undefined}
+            sx={navigationLinkStyle}
+          >
+            Administração
+          </Box>
         </Box>
         <CampoDeBuscaDoCabecalho />
         <BotaoDoCarrinhoNoCabecalho />

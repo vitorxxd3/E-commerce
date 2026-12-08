@@ -24,11 +24,11 @@ const signalHints = [
 const meterBarHeights = ["40%", "62%", "82%", "100%"];
 
 const decorativeFloatingTiles = [
-  { symbol: "Gr", hue: 80, left: "62%", top: "10%", size: 88, rotation: -8, duration: 9, delay: 0 },
-  { symbol: "Ab", hue: 135, left: "80%", top: "24%", size: 88, rotation: 6, duration: 11, delay: -3 },
-  { symbol: "Kb", hue: 85, left: "66%", top: "38%", size: 88, rotation: 10, duration: 10, delay: -6 },
-  { symbol: "Me", hue: 70, left: "84%", top: "52%", size: 88, rotation: -5, duration: 12, delay: -2 },
-  { symbol: "Cv", hue: 150, left: "52%", top: "22%", size: 64, rotation: 12, duration: 8, delay: -4 },
+  { imageUrl: "/produtos/morangos.webp", hue: 25, left: "62%", top: "10%", size: 88, rotation: -8, duration: 9, delay: 0 },
+  { imageUrl: "/produtos/abacate.webp", hue: 135, left: "80%", top: "24%", size: 88, rotation: 6, duration: 11, delay: -3 },
+  { imageUrl: "/produtos/laranja-pera.webp", hue: 70, left: "66%", top: "38%", size: 88, rotation: 10, duration: 10, delay: -6 },
+  { imageUrl: "/produtos/mel-organico.webp", hue: 85, left: "84%", top: "52%", size: 88, rotation: -5, duration: 12, delay: -2 },
+  { imageUrl: "/produtos/mirtilos.webp", hue: 260, left: "52%", top: "22%", size: 64, rotation: 12, duration: 8, delay: -4 },
 ];
 
 interface PainelDeApresentacaoDoAcessoProps {
@@ -80,7 +80,7 @@ export function PainelDeApresentacaoDoAcesso({ mode, formProgressLevel }: Painel
       <Box aria-hidden="true" sx={{ position: "absolute", inset: 0, display: { xs: "none", sm: "block" } }}>
         {decorativeFloatingTiles.map((tile) => (
           <Box
-            key={tile.symbol}
+            key={tile.imageUrl}
             component="span"
             sx={{
               position: "absolute",
@@ -103,7 +103,7 @@ export function PainelDeApresentacaoDoAcesso({ mode, formProgressLevel }: Painel
               animation: `${floatingTileKeyframes} ${tile.duration}s ease-in-out ${tile.delay}s infinite`,
             }}
           >
-            {tile.symbol}
+            <Box component="img" src={tile.imageUrl} alt="" sx={{ width: "74%", height: "74%", objectFit: "contain", filter: "drop-shadow(0 6px 8px rgba(0,0,0,.25))" }} />
           </Box>
         ))}
       </Box>

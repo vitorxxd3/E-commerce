@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import ButtonBase from "@mui/material/ButtonBase";
+import CircularProgress from "@mui/material/CircularProgress";
+import InputAdornment from "@mui/material/InputAdornment";
 import MenuItem from "@mui/material/MenuItem";
 import Snackbar from "@mui/material/Snackbar";
 import TextField from "@mui/material/TextField";
@@ -17,16 +19,9 @@ import {
   applyBrazilianPhoneMask,
   applyPostalCodeMask,
   getNameInitials,
-  keepOnlyDigits,
   pluralize,
 } from "@/utils/formatacaoDeTexto";
-import {
-  validateEmail,
-  validateFullName,
-  validateNewPassword,
-  validatePasswordConfirmation,
-  validatePhone,
-} from "@/utils/validacaoDeFormularios";
+import { validateNewPassword, validatePasswordConfirmation } from "@/utils/validacaoDeFormularios";
 import { designColors, displayFontFamily, emphasizedEasing, pageContainerStyle } from "@/theme/tokensDeDesign";
 import { fadeSlideUpKeyframes } from "@/theme/animacoes";
 import {
@@ -39,12 +34,38 @@ import {
 import { RevelarAoRolar } from "@/components/motion/RevelarAoRolar";
 import { CampoDeSenhaComVisibilidade } from "@/components/auth/CampoDeSenhaComVisibilidade";
 import { MedidorDeForcaDaSenha } from "@/components/auth/MedidorDeForcaDaSenha";
+import {
+  applyEditedProfileFields,
+  describeEditedProfileFields,
+  findEditedProfileFields,
+  validateEditedProfileFields,
+} from "@/utils/alteracoesDoPerfil";
+import type { AddressFoundByPostalCode } from "@/api/buscaDeEnderecoPorCep";
 import { BarraDeAlteracoesNaoSalvas } from "./BarraDeAlteracoesNaoSalvas";
+import { useBuscaDeEnderecoPeloCep, type PostalCodeLookupStatus } from "./useBuscaDeEnderecoPeloCep";
 
 const brazilianStateAbbreviations = [
   "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA", "PB", "PR",
   "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO",
 ];
+
+const postalCodeLookupMessages: Record<PostalCodeLookupStatus, string | undefined> = {
+  idle: undefined,
+  searching: "Buscando o endereço...",
+  found: "Endereço preenchido pelo CEP.",
+  "not-found": "Não achamos esse CEP. Preencha o endereço à mão.",
+  unavailable: "Não deu para buscar o CEP agora. Preencha o endereço à mão.",
+};
+
+function fillAddressFoundByPostalCode(currentAddress: AccountProfile["address"], foundAddress: AddressFoundByPostalCode): AccountProfile["address"] {
+  return {
+    ...currentAddress,
+    street: foundAddress.street || currentAddress.street,
+    district: foundAddress.district || currentAddress.district,
+    city: foundAddress.city || currentAddress.city,
+    state: brazilianStateAbbreviations.includes(foundAddress.state) ? foundAddress.state : currentAddress.state,
+  };
+}
 
 interface PasswordChangeDraft {
   currentPassword: string;
@@ -54,26 +75,15 @@ interface PasswordChangeDraft {
 
 const emptyPasswordChangeDraft: PasswordChangeDraft = { currentPassword: "", newPassword: "", newPasswordConfirmation: "" };
 
-type ProfileFieldErrors = Partial<Record<string, string>>;
-
-function validateProfileDraft(profileDraft: AccountProfile, passwordDraft: PasswordChangeDraft): ProfileFieldErrors {
-  const errors: ProfileFieldErrors = {
-    fullName: validateFullName(profileDraft.fullName),
-    email: validateEmail(profileDraft.email),
-    phone: validatePhone(profileDraft.phone),
-  };
-  const postalCodeDigits = keepOnlyDigits(profileDraft.address.postalCode);
-  if (postalCodeDigits.length > 0 && postalCodeDigits.length < 8) errors.postalCode = "O CEP tem 8 números.";
-  if (profileDraft.address.postalCode && !profileDraft.address.street.trim()) errors.street = "Informe a rua.";
-  if (profileDraft.address.street && !profileDraft.address.number.trim()) errors.number = "Informe o número.";
-
+function validatePasswordChange(passwordDraft: PasswordChangeDraft): Record<string, string> {
   const isChangingPassword = Object.values(passwordDraft).some(Boolean);
-  if (isChangingPassword) {
-    if (passwordDraft.currentPassword.length < 8) errors.currentPassword = "Informe sua senha atual.";
-    errors.newPassword = validateNewPassword(passwordDraft.newPassword);
-    errors.newPasswordConfirmation = validatePasswordConfirmation(passwordDraft.newPassword, passwordDraft.newPasswordConfirmation);
-  }
-  return Object.fromEntries(Object.entries(errors).filter(([, message]) => Boolean(message)));
+  if (!isChangingPassword) return {};
+  const errors: Record<string, string | undefined> = {
+    currentPassword: passwordDraft.currentPassword.length < 8 ? "Informe sua senha atual." : undefined,
+    newPassword: validateNewPassword(passwordDraft.newPassword),
+    newPasswordConfirmation: validatePasswordConfirmation(passwordDraft.newPassword, passwordDraft.newPasswordConfirmation),
+  };
+  return Object.fromEntries(Object.entries(errors).filter((entry): entry is [string, string] => Boolean(entry[1])));
 }
 
 interface SecaoDoFormularioDePerfilProps {
@@ -164,10 +174,21 @@ function FormularioDeEdicaoDePerfil({ savedProfile }: { savedProfile: AccountPro
 
   useEffect(() => setProfileDraft(savedProfile), [savedProfile]);
 
-  const fieldErrors = validateProfileDraft(profileDraft, passwordDraft);
+  const completeAddressWithPostalCodeResult = useCallback((foundAddress: AddressFoundByPostalCode) => {
+    setProfileDraft((currentDraft) => ({ ...currentDraft, address: fillAddressFoundByPostalCode(currentDraft.address, foundAddress) }));
+    const addressNumberInput = document.getElementById("perfil-number");
+    if (addressNumberInput instanceof HTMLInputElement && !addressNumberInput.value) window.setTimeout(() => addressNumberInput.focus(), 0);
+  }, []);
+  const { lookupStatus, lookUpPostalCode, cancelPostalCodeLookup } = useBuscaDeEnderecoPeloCep(completeAddressWithPostalCodeResult);
+
+  const editedProfileFields = findEditedProfileFields(savedProfile, profileDraft);
+  const isChangingPassword = Object.values(passwordDraft).some(Boolean);
+  const fieldErrors: Record<string, string | undefined> = {
+    ...validateEditedProfileFields(profileDraft, editedProfileFields),
+    ...validatePasswordChange(passwordDraft),
+  };
   const errorCount = Object.keys(fieldErrors).length;
-  const hasUnsavedChanges =
-    JSON.stringify(profileDraft) !== JSON.stringify(savedProfile) || Object.values(passwordDraft).some(Boolean);
+  const hasUnsavedChanges = editedProfileFields.length > 0 || isChangingPassword;
 
   const visibleErrorFor = (field: string) => (hasTriedToSave || touchedFields[field] ? fieldErrors[field] : undefined);
   const markFieldAsTouched = (field: string) => setTouchedFields((currentTouched) => ({ ...currentTouched, [field]: true }));
@@ -185,7 +206,17 @@ function FormularioDeEdicaoDePerfil({ savedProfile }: { savedProfile: AccountPro
   const changeAddressValue = (field: keyof AccountProfile["address"], value: string) =>
     setProfileDraft((currentDraft) => ({ ...currentDraft, address: { ...currentDraft.address, [field]: value } }));
 
+  const changePostalCode = (typedPostalCode: string) => {
+    const maskedPostalCode = applyPostalCodeMask(typedPostalCode);
+    changeAddressValue("postalCode", maskedPostalCode);
+    lookUpPostalCode(maskedPostalCode);
+  };
+
+  const postalCodeValidationError = visibleErrorFor("postalCode");
+  const postalCodeHelperText = postalCodeValidationError ?? postalCodeLookupMessages[lookupStatus];
+
   const discardChanges = () => {
+    cancelPostalCodeLookup();
     setProfileDraft(savedProfile);
     setPasswordDraft(emptyPasswordChangeDraft);
     setTouchedFields({});
@@ -199,13 +230,15 @@ function FormularioDeEdicaoDePerfil({ savedProfile }: { savedProfile: AccountPro
     }
     setIsSaving(true);
     window.setTimeout(() => {
-      const isChangingPassword = Boolean(passwordDraft.newPassword);
-      dispatch(updateAccountProfile({ ...profileDraft, fullName: profileDraft.fullName.trim(), email: profileDraft.email.trim() }));
+      const hasChangedPassword = Boolean(passwordDraft.newPassword);
+      if (editedProfileFields.length > 0) {
+        dispatch(updateAccountProfile(applyEditedProfileFields(savedProfile, profileDraft, editedProfileFields)));
+      }
       setPasswordDraft(emptyPasswordChangeDraft);
       setTouchedFields({});
       setHasTriedToSave(false);
       setIsSaving(false);
-      setSavedConfirmationText(isChangingPassword ? "Seus dados e sua senha foram atualizados." : "Seus dados foram atualizados.");
+      setSavedConfirmationText(describeEditedProfileFields(editedProfileFields, hasChangedPassword));
     }, 900);
   };
 
@@ -291,7 +324,25 @@ function FormularioDeEdicaoDePerfil({ savedProfile }: { savedProfile: AccountPro
 
           <SecaoDoFormularioDePerfil sectionId="endereco" title="Endereço de entrega" description="É para onde enviamos suas compras." delayInMilliseconds={80}>
             <Box sx={{ gridColumn: { xs: "span 6", sm: "span 2" } }}>
-              <TextField {...profileFieldProps("postalCode")} label="CEP" inputMode="numeric" autoComplete="postal-code" value={profileDraft.address.postalCode} onChange={(event) => changeAddressValue("postalCode", applyPostalCodeMask(event.target.value))} />
+              <TextField
+                {...profileFieldProps("postalCode")}
+                helperText={postalCodeHelperText}
+                label="CEP"
+                inputMode="numeric"
+                autoComplete="postal-code"
+                value={profileDraft.address.postalCode}
+                onChange={(event) => changePostalCode(event.target.value)}
+                slotProps={{
+                  input: {
+                    endAdornment: lookupStatus === "searching" && (
+                      <InputAdornment position="end">
+                        <CircularProgress size={18} thickness={5} aria-label="Buscando o endereço" sx={{ color: designColors.green }} />
+                      </InputAdornment>
+                    ),
+                  },
+                  formHelperText: { role: "status", "aria-live": "polite" } as object,
+                }}
+              />
             </Box>
             <Box sx={{ gridColumn: { xs: "span 6", sm: "span 4" } }}>
               <TextField {...profileFieldProps("street")} label="Rua" autoComplete="address-line1" value={profileDraft.address.street} onChange={(event) => changeAddressValue("street", event.target.value)} />

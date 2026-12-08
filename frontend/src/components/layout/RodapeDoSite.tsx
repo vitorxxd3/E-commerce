@@ -85,7 +85,7 @@ export function RodapeDoSite() {
               Comida de verdade, do mercado para a sua mesa.
             </Box>
             <Box component="p" sx={{ m: 0, fontSize: 15, lineHeight: 1.6, color: designColors.footerTextMuted, maxWidth: "40ch" }}>
-              Grãos, frutas, bebidas e lanches naturais com o estoque sempre à vista.
+              Frutas, verduras, castanhas e mel com o estoque sempre à vista.
             </Box>
           </RevelarAoRolar>
 

@@ -9,7 +9,7 @@ import { ProvedoresDoApp } from "@/components/providers/ProvedoresDoApp";
 
 export const metadata: Metadata = {
   title: "ótimo — mercado saudável",
-  description: "Grãos, frutas, bebidas e lanches naturais com o estoque sempre à vista.",
+  description: "Frutas, verduras, castanhas e mel com o estoque sempre à vista.",
 };
 
 export const viewport: Viewport = {

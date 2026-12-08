@@ -34,3 +34,11 @@ describe("CartaoDeProduto", () => {
     expect(increaseButton).toBeDisabled();
   });
 });
+
+describe("CartaoDeProduto com foto", () => {
+  it("mostra a foto do produto no lugar das iniciais", () => {
+    const product = buildTestProduct({ imageUrl: "/produtos/abacate.webp" });
+    const { container } = renderWithStoreAndTheme(<CartaoDeProduto product={product} />, { products: [product] });
+    expect(container.querySelector('img[src="/produtos/abacate.webp"]')).toBeInTheDocument();
+  });
+});

@@ -13,7 +13,7 @@ import { fadeSlideUpKeyframes, floatingTileKeyframes, slowZoomKeyframes } from "
 import { IconeSetaParaBaixo } from "@/components/icons/IconesDeTraco";
 
 interface FloatingProductTile {
-  symbol: string;
+  imageUrl: string;
   hue: number;
   left: string;
   top: string;
@@ -25,11 +25,11 @@ interface FloatingProductTile {
 }
 
 const floatingProductTiles: FloatingProductTile[] = [
-  { symbol: "Gr", hue: 80, left: "12%", top: "14%", size: 88, rotationInDegrees: -8, floatDurationInSeconds: 9, floatDelayInSeconds: 0, parallaxDepth: 18 },
-  { symbol: "Ab", hue: 135, left: "68%", top: "10%", size: 96, rotationInDegrees: 6, floatDurationInSeconds: 11, floatDelayInSeconds: -3, parallaxDepth: 28 },
-  { symbol: "Kb", hue: 85, left: "58%", top: "58%", size: 84, rotationInDegrees: 10, floatDurationInSeconds: 10, floatDelayInSeconds: -6, parallaxDepth: 22 },
-  { symbol: "Me", hue: 70, left: "18%", top: "64%", size: 76, rotationInDegrees: -5, floatDurationInSeconds: 12, floatDelayInSeconds: -2, parallaxDepth: 14 },
-  { symbol: "Cv", hue: 150, left: "40%", top: "32%", size: 64, rotationInDegrees: 12, floatDurationInSeconds: 8, floatDelayInSeconds: -4, parallaxDepth: 36 },
+  { imageUrl: "/produtos/morangos.webp", hue: 25, left: "12%", top: "14%", size: 88, rotationInDegrees: -8, floatDurationInSeconds: 9, floatDelayInSeconds: 0, parallaxDepth: 18 },
+  { imageUrl: "/produtos/abacate.webp", hue: 135, left: "68%", top: "10%", size: 96, rotationInDegrees: 6, floatDurationInSeconds: 11, floatDelayInSeconds: -3, parallaxDepth: 28 },
+  { imageUrl: "/produtos/laranja-pera.webp", hue: 70, left: "58%", top: "58%", size: 84, rotationInDegrees: 10, floatDurationInSeconds: 10, floatDelayInSeconds: -6, parallaxDepth: 22 },
+  { imageUrl: "/produtos/mel-organico.webp", hue: 85, left: "18%", top: "64%", size: 76, rotationInDegrees: -5, floatDurationInSeconds: 12, floatDelayInSeconds: -2, parallaxDepth: 14 },
+  { imageUrl: "/produtos/mirtilos.webp", hue: 260, left: "40%", top: "32%", size: 64, rotationInDegrees: 12, floatDurationInSeconds: 8, floatDelayInSeconds: -4, parallaxDepth: 36 },
 ];
 
 function enterAnimationWithDelay(delayInSeconds: number) {
@@ -86,7 +86,7 @@ function ImagemComBlocosFlutuantes() {
       <Box aria-hidden="true" sx={{ position: "absolute", inset: 0 }}>
         {floatingProductTiles.map((tile) => (
           <Box
-            key={tile.symbol}
+            key={tile.imageUrl}
             component="span"
             sx={{
               position: "absolute",
@@ -117,7 +117,7 @@ function ImagemComBlocosFlutuantes() {
                 animation: `${floatingTileKeyframes} ${tile.floatDurationInSeconds}s ease-in-out ${tile.floatDelayInSeconds}s infinite`,
               }}
             >
-              {tile.symbol}
+              <Box component="img" src={tile.imageUrl} alt="" sx={{ width: "74%", height: "74%", objectFit: "contain", filter: "drop-shadow(0 6px 8px rgba(16,41,26,.22))" }} />
             </Box>
           </Box>
         ))}
@@ -164,7 +164,7 @@ export function SecaoDeDestaque() {
           component="p"
           sx={{ m: 0, fontSize: { xs: 18, md: "clamp(18px, 1.25vw, 22px)" }, lineHeight: 1.6, color: designColors.textMuted, maxWidth: "46ch", ...enterAnimationWithDelay(0.08) }}
         >
-          Grãos, frutas, bebidas e lanches naturais com o estoque sempre à vista. Escolha, ajuste as quantidades e finalize em poucos
+          Frutas, verduras, castanhas e mel com o estoque sempre à vista. Escolha, ajuste as quantidades e finalize em poucos
           cliques.
         </Box>
         <Box sx={{ display: "flex", gap: 1.5, flexWrap: "wrap", ...enterAnimationWithDelay(0.16) }}>

@@ -105,6 +105,7 @@ export interface ProductFormValues {
   category: string;
   price: string;
   stock: string;
+  imageUrl: string;
 }
 
 export type ProductFormErrors = Partial<Record<keyof ProductFormValues, string>>;
@@ -127,5 +128,10 @@ export function validateProductForm(values: ProductFormValues): ProductFormError
 
   if (!values.stock.trim()) errors.stock = "Informe o estoque.";
   else if (!/^\d+$/.test(values.stock.trim())) errors.stock = "Use um número inteiro igual ou maior que zero.";
+
+  const imageUrl = values.imageUrl.trim();
+  if (imageUrl && (imageUrl.length > 300 || !/^(\/[\w\-./]+|https?:\/\/\S+)$/.test(imageUrl))) {
+    errors.imageUrl = "Use um caminho como /produtos/abacate.webp ou um endereço https://.";
+  }
   return errors;
 }
