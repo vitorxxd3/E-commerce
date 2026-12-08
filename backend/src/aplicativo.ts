@@ -1,6 +1,7 @@
 import cors from "cors";
 import express from "express";
 import { environment } from "./config/variaveisDeAmbiente";
+import { ordersRouter } from "./http/rotasDePedidos";
 import { productsRouter } from "./http/rotasDeProdutos";
 import { respondWithApiError, respondWithRouteNotFound } from "./http/tratamentoDeErros";
 
@@ -14,6 +15,7 @@ export function createApplication() {
     response.json({ status: "ok" });
   });
   application.use("/api/products", productsRouter);
+  application.use("/api/orders", ordersRouter);
 
   application.use(respondWithRouteNotFound);
   application.use(respondWithApiError);

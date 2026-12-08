@@ -3,6 +3,7 @@ import { environment } from "./config/variaveisDeAmbiente";
 import { sequelize, waitForDatabaseConnection } from "./database/conexaoComBanco";
 import { runPendingMigrations } from "./database/executarMigracoes";
 import { seedInitialProductsWhenEmpty } from "./database/popularProdutosIniciais";
+import "./models/pedido";
 
 async function startServer() {
   await waitForDatabaseConnection();
