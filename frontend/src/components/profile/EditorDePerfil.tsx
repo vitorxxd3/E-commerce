@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import ButtonBase from "@mui/material/ButtonBase";
+import CircularProgress from "@mui/material/CircularProgress";
+import InputAdornment from "@mui/material/InputAdornment";
 import MenuItem from "@mui/material/MenuItem";
 import Snackbar from "@mui/material/Snackbar";
 import TextField from "@mui/material/TextField";
@@ -38,12 +40,32 @@ import {
   findEditedProfileFields,
   validateEditedProfileFields,
 } from "@/utils/alteracoesDoPerfil";
+import type { AddressFoundByPostalCode } from "@/api/buscaDeEnderecoPorCep";
 import { BarraDeAlteracoesNaoSalvas } from "./BarraDeAlteracoesNaoSalvas";
+import { useBuscaDeEnderecoPeloCep, type PostalCodeLookupStatus } from "./useBuscaDeEnderecoPeloCep";
 
 const brazilianStateAbbreviations = [
   "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA", "PB", "PR",
   "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO",
 ];
+
+const postalCodeLookupMessages: Record<PostalCodeLookupStatus, string | undefined> = {
+  idle: undefined,
+  searching: "Buscando o endereço...",
+  found: "Endereço preenchido pelo CEP.",
+  "not-found": "Não achamos esse CEP. Preencha o endereço à mão.",
+  unavailable: "Não deu para buscar o CEP agora. Preencha o endereço à mão.",
+};
+
+function fillAddressFoundByPostalCode(currentAddress: AccountProfile["address"], foundAddress: AddressFoundByPostalCode): AccountProfile["address"] {
+  return {
+    ...currentAddress,
+    street: foundAddress.street || currentAddress.street,
+    district: foundAddress.district || currentAddress.district,
+    city: foundAddress.city || currentAddress.city,
+    state: brazilianStateAbbreviations.includes(foundAddress.state) ? foundAddress.state : currentAddress.state,
+  };
+}
 
 interface PasswordChangeDraft {
   currentPassword: string;
@@ -152,6 +174,13 @@ function FormularioDeEdicaoDePerfil({ savedProfile }: { savedProfile: AccountPro
 
   useEffect(() => setProfileDraft(savedProfile), [savedProfile]);
 
+  const completeAddressWithPostalCodeResult = useCallback((foundAddress: AddressFoundByPostalCode) => {
+    setProfileDraft((currentDraft) => ({ ...currentDraft, address: fillAddressFoundByPostalCode(currentDraft.address, foundAddress) }));
+    const addressNumberInput = document.getElementById("perfil-number");
+    if (addressNumberInput instanceof HTMLInputElement && !addressNumberInput.value) window.setTimeout(() => addressNumberInput.focus(), 0);
+  }, []);
+  const { lookupStatus, lookUpPostalCode, cancelPostalCodeLookup } = useBuscaDeEnderecoPeloCep(completeAddressWithPostalCodeResult);
+
   const editedProfileFields = findEditedProfileFields(savedProfile, profileDraft);
   const isChangingPassword = Object.values(passwordDraft).some(Boolean);
   const fieldErrors: Record<string, string | undefined> = {
@@ -177,7 +206,17 @@ function FormularioDeEdicaoDePerfil({ savedProfile }: { savedProfile: AccountPro
   const changeAddressValue = (field: keyof AccountProfile["address"], value: string) =>
     setProfileDraft((currentDraft) => ({ ...currentDraft, address: { ...currentDraft.address, [field]: value } }));
 
+  const changePostalCode = (typedPostalCode: string) => {
+    const maskedPostalCode = applyPostalCodeMask(typedPostalCode);
+    changeAddressValue("postalCode", maskedPostalCode);
+    lookUpPostalCode(maskedPostalCode);
+  };
+
+  const postalCodeValidationError = visibleErrorFor("postalCode");
+  const postalCodeHelperText = postalCodeValidationError ?? postalCodeLookupMessages[lookupStatus];
+
   const discardChanges = () => {
+    cancelPostalCodeLookup();
     setProfileDraft(savedProfile);
     setPasswordDraft(emptyPasswordChangeDraft);
     setTouchedFields({});
@@ -285,7 +324,25 @@ function FormularioDeEdicaoDePerfil({ savedProfile }: { savedProfile: AccountPro
 
           <SecaoDoFormularioDePerfil sectionId="endereco" title="Endereço de entrega" description="É para onde enviamos suas compras." delayInMilliseconds={80}>
             <Box sx={{ gridColumn: { xs: "span 6", sm: "span 2" } }}>
-              <TextField {...profileFieldProps("postalCode")} label="CEP" inputMode="numeric" autoComplete="postal-code" value={profileDraft.address.postalCode} onChange={(event) => changeAddressValue("postalCode", applyPostalCodeMask(event.target.value))} />
+              <TextField
+                {...profileFieldProps("postalCode")}
+                helperText={postalCodeHelperText}
+                label="CEP"
+                inputMode="numeric"
+                autoComplete="postal-code"
+                value={profileDraft.address.postalCode}
+                onChange={(event) => changePostalCode(event.target.value)}
+                slotProps={{
+                  input: {
+                    endAdornment: lookupStatus === "searching" && (
+                      <InputAdornment position="end">
+                        <CircularProgress size={18} thickness={5} aria-label="Buscando o endereço" sx={{ color: designColors.green }} />
+                      </InputAdornment>
+                    ),
+                  },
+                  formHelperText: { role: "status", "aria-live": "polite" } as object,
+                }}
+              />
             </Box>
             <Box sx={{ gridColumn: { xs: "span 6", sm: "span 4" } }}>
               <TextField {...profileFieldProps("street")} label="Rua" autoComplete="address-line1" value={profileDraft.address.street} onChange={(event) => changeAddressValue("street", event.target.value)} />
