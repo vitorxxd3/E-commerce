@@ -17,16 +17,9 @@ import {
   applyBrazilianPhoneMask,
   applyPostalCodeMask,
   getNameInitials,
-  keepOnlyDigits,
   pluralize,
 } from "@/utils/formatacaoDeTexto";
-import {
-  validateEmail,
-  validateFullName,
-  validateNewPassword,
-  validatePasswordConfirmation,
-  validatePhone,
-} from "@/utils/validacaoDeFormularios";
+import { validateNewPassword, validatePasswordConfirmation } from "@/utils/validacaoDeFormularios";
 import { designColors, displayFontFamily, emphasizedEasing, pageContainerStyle } from "@/theme/tokensDeDesign";
 import { fadeSlideUpKeyframes } from "@/theme/animacoes";
 import {
@@ -39,6 +32,12 @@ import {
 import { RevelarAoRolar } from "@/components/motion/RevelarAoRolar";
 import { CampoDeSenhaComVisibilidade } from "@/components/auth/CampoDeSenhaComVisibilidade";
 import { MedidorDeForcaDaSenha } from "@/components/auth/MedidorDeForcaDaSenha";
+import {
+  applyEditedProfileFields,
+  describeEditedProfileFields,
+  findEditedProfileFields,
+  validateEditedProfileFields,
+} from "@/utils/alteracoesDoPerfil";
 import { BarraDeAlteracoesNaoSalvas } from "./BarraDeAlteracoesNaoSalvas";
 
 const brazilianStateAbbreviations = [
@@ -54,26 +53,15 @@ interface PasswordChangeDraft {
 
 const emptyPasswordChangeDraft: PasswordChangeDraft = { currentPassword: "", newPassword: "", newPasswordConfirmation: "" };
 
-type ProfileFieldErrors = Partial<Record<string, string>>;
-
-function validateProfileDraft(profileDraft: AccountProfile, passwordDraft: PasswordChangeDraft): ProfileFieldErrors {
-  const errors: ProfileFieldErrors = {
-    fullName: validateFullName(profileDraft.fullName),
-    email: validateEmail(profileDraft.email),
-    phone: validatePhone(profileDraft.phone),
-  };
-  const postalCodeDigits = keepOnlyDigits(profileDraft.address.postalCode);
-  if (postalCodeDigits.length > 0 && postalCodeDigits.length < 8) errors.postalCode = "O CEP tem 8 números.";
-  if (profileDraft.address.postalCode && !profileDraft.address.street.trim()) errors.street = "Informe a rua.";
-  if (profileDraft.address.street && !profileDraft.address.number.trim()) errors.number = "Informe o número.";
-
+function validatePasswordChange(passwordDraft: PasswordChangeDraft): Record<string, string> {
   const isChangingPassword = Object.values(passwordDraft).some(Boolean);
-  if (isChangingPassword) {
-    if (passwordDraft.currentPassword.length < 8) errors.currentPassword = "Informe sua senha atual.";
-    errors.newPassword = validateNewPassword(passwordDraft.newPassword);
-    errors.newPasswordConfirmation = validatePasswordConfirmation(passwordDraft.newPassword, passwordDraft.newPasswordConfirmation);
-  }
-  return Object.fromEntries(Object.entries(errors).filter(([, message]) => Boolean(message)));
+  if (!isChangingPassword) return {};
+  const errors: Record<string, string | undefined> = {
+    currentPassword: passwordDraft.currentPassword.length < 8 ? "Informe sua senha atual." : undefined,
+    newPassword: validateNewPassword(passwordDraft.newPassword),
+    newPasswordConfirmation: validatePasswordConfirmation(passwordDraft.newPassword, passwordDraft.newPasswordConfirmation),
+  };
+  return Object.fromEntries(Object.entries(errors).filter((entry): entry is [string, string] => Boolean(entry[1])));
 }
 
 interface SecaoDoFormularioDePerfilProps {
@@ -164,10 +152,14 @@ function FormularioDeEdicaoDePerfil({ savedProfile }: { savedProfile: AccountPro
 
   useEffect(() => setProfileDraft(savedProfile), [savedProfile]);
 
-  const fieldErrors = validateProfileDraft(profileDraft, passwordDraft);
+  const editedProfileFields = findEditedProfileFields(savedProfile, profileDraft);
+  const isChangingPassword = Object.values(passwordDraft).some(Boolean);
+  const fieldErrors: Record<string, string | undefined> = {
+    ...validateEditedProfileFields(profileDraft, editedProfileFields),
+    ...validatePasswordChange(passwordDraft),
+  };
   const errorCount = Object.keys(fieldErrors).length;
-  const hasUnsavedChanges =
-    JSON.stringify(profileDraft) !== JSON.stringify(savedProfile) || Object.values(passwordDraft).some(Boolean);
+  const hasUnsavedChanges = editedProfileFields.length > 0 || isChangingPassword;
 
   const visibleErrorFor = (field: string) => (hasTriedToSave || touchedFields[field] ? fieldErrors[field] : undefined);
   const markFieldAsTouched = (field: string) => setTouchedFields((currentTouched) => ({ ...currentTouched, [field]: true }));
@@ -199,13 +191,15 @@ function FormularioDeEdicaoDePerfil({ savedProfile }: { savedProfile: AccountPro
     }
     setIsSaving(true);
     window.setTimeout(() => {
-      const isChangingPassword = Boolean(passwordDraft.newPassword);
-      dispatch(updateAccountProfile({ ...profileDraft, fullName: profileDraft.fullName.trim(), email: profileDraft.email.trim() }));
+      const hasChangedPassword = Boolean(passwordDraft.newPassword);
+      if (editedProfileFields.length > 0) {
+        dispatch(updateAccountProfile(applyEditedProfileFields(savedProfile, profileDraft, editedProfileFields)));
+      }
       setPasswordDraft(emptyPasswordChangeDraft);
       setTouchedFields({});
       setHasTriedToSave(false);
       setIsSaving(false);
-      setSavedConfirmationText(isChangingPassword ? "Seus dados e sua senha foram atualizados." : "Seus dados foram atualizados.");
+      setSavedConfirmationText(describeEditedProfileFields(editedProfileFields, hasChangedPassword));
     }, 900);
   };
 
